@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Волонтёр</title>
+<style>
+
+:root{
+  --canvas:#FBFBF8;
+  --mist:#DBE3E9;
+  --cornflower:#6AA6DA;
+  --pear:#E1E5AC;
+  --black:#1a1a1a;
+  --white:#FFF;
+  --mint:#A8D5BA;
+  --peach:#FFB6A3;
+  --lavender:#B8A9D4;
+  --sunshine:#FFD166;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:var(--canvas);width:100%;max-width:480px;margin:0 auto;position:relative}
+
+
+.app{
+  width:100%;height:100vh;height:100dvh;position:relative;overflow:hidden;
+  background: linear-gradient(-45deg, #FBFBF8, #eef2f3, #e6e9f0, #fdfbfb);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+}
+@keyframes gradientBG {
+  0% {background-position: 0% 50%;}
+  50% {background-position: 100% 50%;}
+  100% {background-position: 0% 50%;}
+}
+
+.phone-screen{width:100%;height:100%;overflow-y:auto;padding-bottom:90px;position:relative;z-index:2}
+.screen{display:none;min-height:100%}.screen--active{display:block}
+
+/
+.bg-deco{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.bg-circle{position:absolute;border-radius:50%;opacity:.15;animation: float-bg 20s infinite ease-in-out}
+.bg-ring{position:absolute;border-radius:50%;border:2px solid var(--cornflower);opacity:.1;animation: float-bg 25s infinite ease-in-out reverse}
+@keyframes float-bg {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-30px) rotate(180deg); }
+}
+
+
+.ripple{
+  position:fixed;border-radius:50%;
+  transform:scale(0);
+  animation:ra 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  pointer-events:none;z-index:9999;
+  mix-blend-mode: multiply;
+}
+@keyframes ra{to{transform:scale(1);opacity:0}} 
+
+/* ОБЩИЕ ЭЛЕМЕНТЫ */
+.deco{position:absolute;pointer-events:none;z-index:1}
+.deco-star{font-size:22px;color:var(--cornflower);opacity:.4;animation: float 6s ease-in-out infinite}
+.deco-dot{width:8px;height:8px;border-radius:50%;background:var(--lavender);opacity:.6}
+.deco-dot--coral{background:var(--peach)}
+.deco-dot--rose{background:var(--mint)}
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+.btn{display:inline-flex;align-items:center;justify-content:center;width:100%;padding:14px 24px;font-size:13px;font-weight:400;border-radius:16px;border:1px solid transparent;cursor:pointer;font-family:inherit;text-transform:lowercase;transition: all 0.2s ease;position:relative;overflow:hidden}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg, var(--cornflower), var(--lavender));color:var(--white);box-shadow:0 4px 14px rgba(106,166,218,.3)}
+.btn-success{background:linear-gradient(135deg, var(--pear), var(--mint));color:var(--black);max-width:140px;padding:9px 14px;font-size:12px;border-radius:14px;box-shadow:0 3px 10px rgba(168,213,186,.4)}
+.btn-registered{background:var(--canvas);color:var(--cornflower);border-color:var(--cornflower);max-width:140px;padding:9px 14px;font-size:12px;border-radius:14px}
+.btn-pending{background:linear-gradient(135deg, var(--sunshine), var(--peach));color:var(--white);max-width:140px;padding:9px 14px;font-size:12px;border-radius:14px}
+.btn-sm{max-width:140px;padding:8px 12px;font-size:11px;border-radius:12px}
+.btn-danger{background:linear-gradient(135deg, var(--peach), var(--mist));color:var(--black)}
+.btn-outline{background:transparent;color:var(--cornflower);border-color:var(--cornflower);max-width:160px;padding:10px 16px;font-size:12px}
+
+/* ВХОД */
+.welcome-screen{padding:60px 24px 40px;min-height:100%;position:relative;background:rgba(255,255,255,0.8);backdrop-filter: blur(10px); border-radius: 20px; margin: 20px;}
+.w-logo{font-size:46px;font-weight:300;margin-bottom:10px;color:var(--black);text-align:center}
+.w-logo span{background: linear-gradient(135deg, var(--cornflower), var(--lavender)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+.w-sub{font-size:14px;color:#666;margin-bottom:36px;line-height:1.5;font-weight:300;text-align:center}
+.auth-form{display:flex;flex-direction:column;gap:12px;position:relative;z-index:2}
+.auth-label{font-size:11px;font-weight:400;color:var(--cornflower);text-transform:uppercase;letter-spacing:.8px}
+.auth-input{width:100%;padding:13px 15px;font-size:14px;background:var(--white);border:1px solid var(--mist);border-radius:16px;outline:none;font-family:inherit;font-weight:300}
+.auth-input:focus{border-color:var(--cornflower);box-shadow:0 0 0 3px rgba(106,166,218,.15)}
+.auth-org{margin-top:16px;text-align:center}
+.auth-org a{display:inline-block;padding:11px 22px;background:linear-gradient(135deg, var(--black), #333);color:var(--white);border-radius:16px;font-weight:400;font-size:12px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+
+/* НАВИГАЦИЯ И ПАНЕЛИ */
+.top-bar{position:absolute;top:16px;right:16px;display:flex;gap:10px;z-index:5}
+.notif-top-bar{left:16px;right:16px;width:calc(100% - 32px);justify-content:space-between}
+.top-btn{width:40px;height:40px;border-radius:50%;background:var(--white);border:1px solid var(--mist);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.notif-badge{position:absolute;top:-4px;right:-4px;background:linear-gradient(135deg, var(--peach), var(--cornflower));color:var(--white);font-size:9px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 4px}
+.notif-badge--show{display:flex}
+.nav{position:absolute;bottom:0;left:0;right:0;height:76px;background:var(--white);border-top-left-radius:24px;border-top-right-radius:24px;display:none;justify-content:space-around;align-items:center;padding:0 10px;z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,.06)}
+.nav--visible{display:flex}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;height:100%;justify-content:center;text-decoration:none;cursor:pointer}
+.nav-icon{font-size:22px}
+.nav-label{font-size:10px;font-weight:400;text-transform:uppercase}
+.nav-item--inactive{color:var(--mist)}
+.nav-item--active{color:var(--cornflower);transform:scale(1.05)}
+
+/* ГЛАВНАЯ */
+.home-hero{position:relative;padding:30px 20px 20px;overflow:hidden;min-height:230px;background-color:var(--cornflower);background-image:url('photo.jpg');background-size:cover;background-position:center 30%}
+.home-hero::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.5),rgba(0,0,0,.3));z-index:1}
+.home-hero-content{position:relative;z-index:2}
+.home-greeting{font-size:30px;font-weight:300;color:var(--white);text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.home-greeting small{display:block;font-size:13px;font-weight:300;margin-top:6px;opacity:.95}
+.home-name{background: linear-gradient(135deg, var(--pear), var(--sunshine)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight:400}
+.home-content{padding:22px 20px;position:relative;z-index:2}
+.home-heading{font-size:34px;font-weight:300;margin-bottom:18px}
+.home-heading span{background: linear-gradient(135deg, var(--cornflower), var(--lavender)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+.filters{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.chip{padding:9px 15px;border-radius:20px;font-size:12px;font-weight:400;cursor:pointer;border:1px solid var(--mist);background:var(--white);text-transform:lowercase}
+.chip--active{background:linear-gradient(135deg, var(--cornflower), var(--lavender));color:var(--white);border-color:var(--cornflower);box-shadow:0 3px 10px rgba(106,166,218,.3)}
+
+/* МЕРОПРИЯТИЯ (ПОЛАРОИД) */
+.events-list{display:flex;flex-direction:column;gap:20px}
+.event-card{background:var(--white);padding:14px;position:relative;box-shadow:4px 5px 0 rgba(0,0,0,.08);border-radius:4px;border:1px solid var(--mist)}
+.event-card::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg, var(--cornflower), var(--lavender));border-radius:4px 4px 0 0}
+.event-card:nth-child(2n)::before{background:linear-gradient(90deg, var(--pear), var(--mint))}
+.event-card:nth-child(3n)::before{background:linear-gradient(90deg, var(--peach), var(--sunshine))}
+.event-card:nth-child(odd){transform:rotate(-.6deg)}
+.event-card:nth-child(even){transform:rotate(.5deg)}
+.event-title{font-size:17px;font-weight:400;margin:8px 0 6px}
+.event-meta{font-size:12px;color:#666;display:flex;flex-direction:column;gap:3px;margin-bottom:10px;font-weight:300}
+.event-footer{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px dashed var(--mist)}
+.event-hours{font-size:13px;font-weight:400;color:var(--white);background:linear-gradient(135deg, var(--cornflower), var(--lavender));padding:4px 11px;border-radius:10px}
+
+/* ЧАСЫ И ДОСТИЖЕНИЯ */
+.hours-heading{font-size:34px;font-weight:300;text-align:center;padding:28px 20px 14px}
+.hours-heading span{background: linear-gradient(135deg, var(--cornflower), var(--lavender)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+.chart{width:200px;height:200px;border-radius:50%;margin:0 auto 22px;position:relative;background:conic-gradient(var(--cornflower) 0% 50%,var(--pear) 50% 75%,var(--lavender) 75% 100%);box-shadow:0 8px 24px rgba(106,166,218,.25)}
+.chart-center{position:absolute;inset:18px;background:var(--canvas);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.chart-value{font-size:42px;font-weight:300;background: linear-gradient(135deg, var(--cornflower), var(--lavender)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+.chart-label{font-size:11px;color:var(--black);opacity:.5;font-weight:300}
+.hours-list{display:flex;flex-direction:column;gap:10px;padding:0 20px;margin-bottom:22px}
+.hours-item{display:flex;align-items:center;gap:12px;background:var(--white);padding:13px 15px;border-radius:14px;box-shadow:3px 3px 0 rgba(0,0,0,.05);border:1px solid var(--mist)}
+.hours-item:nth-child(2){transform:translateX(6px)}.hours-item:nth-child(3){transform:translateX(-5px)}
+.hours-marker{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.m-blue{background:var(--cornflower)}.m-pear{background:var(--pear)}.m-lav{background:var(--lavender)}
+.hours-text{flex:1;font-size:13px;font-weight:400}.hours-val{font-size:14px;font-weight:400;color:var(--cornflower)}
+
+.level-card{background:linear-gradient(135deg, var(--cornflower), var(--lavender) 50%, var(--peach));border-radius:20px;padding:18px;margin:0 20px 22px;position:relative;color:var(--white);box-shadow:0 8px 24px rgba(106,166,218,.3)}
+.level-card::before{content:'★';position:absolute;top:-14px;right:20px;font-size:28px;color:var(--sunshine)}
+.level-circle{width:60px;height:60px;border-radius:50%;background:var(--white);color:var(--cornflower);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:10px}
+.level-lbl{font-size:8px;font-weight:400}.level-num{font-size:22px;font-weight:300}.level-sub{font-size:8px;font-weight:400}
+.level-info{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.level-stage{font-size:9px;font-weight:400;opacity:.9;text-transform:uppercase}
+.level-title{font-size:16px;font-weight:400}.level-desc{font-size:11px;opacity:.9;font-weight:300}
+.level-progress{width:100%;height:6px;background:rgba(255,255,255,.3);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.level-bar{height:100%;background:linear-gradient(90deg, var(--pear), var(--sunshine));border-radius:3px}
+.level-stats{display:flex;justify-content:space-between;font-size:11px;font-weight:300}.level-stats-val{font-weight:400}
+
+.ach-heading{font-size:26px;font-weight:300;padding:0 20px;margin-bottom:4px}
+.ach-heading span{background: linear-gradient(135deg, var(--cornflower), var(--lavender)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+.ach-desc{font-size:12px;color:#666;margin-bottom:14px;padding:0 20px;font-weight:300}
+.ach-group{margin-bottom:16px;padding:0 20px}
+.ach-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ach-title{font-size:13px;font-weight:400;text-transform:lowercase}
+.ach-count{font-size:10px;font-weight:400;color:var(--white);background:linear-gradient(135deg, var(--cornflower), var(--lavender));padding:3px 9px;border-radius:12px}
+.ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ach-card{background:var(--white);border:1px solid var(--mist);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:3px 3px 0 rgba(0,0,0,.05);border-radius:16px}
+.ach-card:nth-child(2){transform:rotate(2deg)}.ach-card:nth-child(3){transform:rotate(-1.5deg)}
+.ach-icon{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg, var(--mist), var(--pear));display:flex;align-items:center;justify-content:center;font-size:20px}
+.ach-name{font-size:11px;font-weight:400;text-align:center}.ach-level{font-size:8px;font-weight:400;color:var(--cornflower);text-transform:uppercase}
+
+/* ПРОФИЛЬ И ИСТОРИЯ */
+#screen-profile{display:none;flex-direction:column;align-items:center}
+#screen-profile.screen--active{display:flex}
+.profile-avatar{width:95px;height:95px;border-radius:50%;background:linear-gradient(135deg, var(--cornflower), var(--lavender), var(--peach));border:3px solid var(--white);display:flex;align-items:center;justify-content:center;font-size:44px;margin-top:24px;margin-bottom:12px;box-shadow:0 8px 24px rgba(106,166,218,.3)}
+.profile-name{font-size:21px;font-weight:300;text-align:center;text-transform:capitalize} 
+.profile-class{font-size:13px;color:#666;margin-bottom:18px;text-align:center;font-weight:300}
+.profile-status{width:calc(100% - 40px);margin:0 20px 14px;background:linear-gradient(135deg, var(--pear), var(--mint) 50%, #87CEEB);color:var(--black);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 20px rgba(168,213,186,.3)}
+.status-icon{width:44px;height:44px;border-radius:50%;background:var(--white);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.status-info{display:flex;flex-direction:column;gap:2px}
+.status-lbl{font-size:9px;font-weight:400;text-transform:uppercase;opacity:.6}
+.status-name{font-size:15px;font-weight:400}
+
+.history{width:calc(100% - 40px);margin:0 20px 14px}
+.history-header{background:linear-gradient(135deg, var(--cornflower), var(--lavender));color:var(--white);border-radius:16px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(106,166,218,.3)}
+.history-title{font-size:13px;font-weight:400;text-transform:lowercase}
+.history-arrow{font-size:11px;transition:.25s}
+.history-arrow--rotated{transform:rotate(180deg)}
+.history-list{max-height:0;overflow:hidden;transition:.3s;background:var(--white);border-radius:0 0 16px 16px;margin-top:-2px;box-shadow:3px 3px 0 rgba(0,0,0,.05)}
+.history-list--open{max-height:2000px;padding:12px 14px}
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--mist)}
+.history-item:last-child{border-bottom:none}
+.history-item-info{display:flex;flex-direction:column;gap:2px}
+.history-item-title{font-size:12px;font-weight:400}
+.history-item-date{font-size:10px;color:#666;font-weight:300}
+.history-item-hours{font-size:12px;font-weight:400;color:var(--cornflower);background:var(--mist);padding:3px 9px;border-radius:10px}
+.history-total{display:flex;justify-content:space-between;align-items:center;padding-top:10px;margin-top:6px;border-top:1px solid var(--mist)}
+.history-total-lbl{font-size:12px;font-weight:400;text-transform:lowercase}
+.history-total-val{font-size:16px;font-weight:400;background: linear-gradient(135deg, var(--cornflower), var(--lavender)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+
+/* КАЛЕНДАРЬ */
+.calendar{width:calc(100% - 40px);margin:0 20px 18px;background:var(--white);border-radius:18px;padding:14px;box-shadow:3px 3px 0 rgba(0,0,0,.05);border:1px solid var(--mist)}
+.calendar-title{font-size:19px;font-weight:300;margin-bottom:10px;text-transform:lowercase}
+.calendar-title span{background: linear-gradient(135deg, var(--cornflower), var(--lavender)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+.calendar-months{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.calendar-month-btn{padding:5px 9px;font-size:11px;font-weight:400;color:#666;background:transparent;border:none;border-bottom:1px solid transparent;cursor:pointer;font-family:inherit;text-transform:lowercase;border-radius:8px 8px 0 0}
+.calendar-month-btn--active{color:var(--cornflower);border-bottom-color:var(--cornflower)}
+.calendar-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:6px}
+.calendar-weekdays span{text-align:center;font-size:10px;font-weight:400;color:#666}
+.calendar-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.calendar-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:400;border-radius:10px;cursor:pointer}
+.calendar-day--empty{cursor:default}
+.calendar-day--event{background:linear-gradient(135deg, var(--cornflower), var(--lavender));color:var(--white);font-weight:400}
+.calendar-day--selected{background:var(--black);color:var(--white);font-weight:400}
+.calendar-events{border-top:1px dashed var(--mist);padding-top:10px;min-height:50px}
+.calendar-events-empty{text-align:center;color:#666;font-size:11px;font-weight:300}
+.calendar-events-title{font-size:13px;font-weight:400;margin-bottom:8px;text-transform:lowercase}
+.calendar-event-item{padding:10px;background:linear-gradient(135deg, var(--mist), var(--lavender));border-radius:14px;margin-bottom:6px}
+.calendar-event-info{display:flex;flex-direction:column;gap:4px;flex:1}
+.calendar-event-title{font-size:12px;font-weight:400}
+.calendar-event-meta{font-size:10px;color:#555;font-weight:300}
+
+/* ОРГАНИЗАТОР (НОВЫЙ ДИЗАЙН ШАПКИ) */
+.org-header{padding:40px 20px 16px;background:linear-gradient(135deg, var(--cornflower), var(--lavender) 50%, var(--peach));color:var(--white);position:relative;border-bottom-left-radius:20px;border-bottom-right-radius:20px;box-shadow:0 6px 20px rgba(106,166,218,.3)}
+.org-header::before{content:'✦';position:absolute;top:15px;right:20px;font-size:16px;color:var(--sunshine)}
+.org-title{font-size:23px;font-weight:300;margin-bottom:2px;text-transform:lowercase}
+.org-subtitle{font-size:11px;opacity:.85;text-transform:lowercase;font-weight:300}
+.org-content{padding:14px 20px 20px;display:none}
+.org-content--active{display:block}
+.org-add-btn{margin-bottom:14px}
+.org-event-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.class-selector{width:100%;padding:11px;border:1px solid var(--mist);font-size:13px;font-family:inherit;margin-bottom:14px;background:var(--white);font-weight:400;border-radius:14px}
+.student-list{display:flex;flex-direction:column;gap:8px}
+.student-card{background:var(--white);border:1px solid var(--mist);padding:11px 13px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.05);border-radius:16px;position:relative}
+.student-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:4px;border-radius:16px 0 0 16px;background:linear-gradient(180deg, var(--cornflower), var(--lavender))}
+.student-card:nth-child(3n)::before{background:linear-gradient(180deg, var(--pear), var(--mint))}
+.student-card:nth-child(5n)::before{background:linear-gradient(180deg, var(--peach), var(--sunshine))}
+.student-card:nth-child(odd){transform:rotate(-.3deg)}
+.student-card:nth-child(even){transform:rotate(.2deg)}
+.student-card:active{transform:scale(.98)}
+.student-name{font-weight:400;font-size:13px;text-transform:capitalize} 
+.student-hours{font-size:11px;color:var(--cornflower);font-weight:400;margin-top:2px}
+.student-actions{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--mist);gap:6px}
+.student-actions--open{display:flex}
+
+/* МОДАЛКИ И ПАНЕЛИ */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay--active{display:flex}
+.modal{background:var(--canvas);border-top-left-radius:24px;border-top-right-radius:24px;padding:20px;width:100%;max-height:80%;overflow-y:auto;animation:su .3s}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-size:18px;font-weight:300;margin-bottom:14px;text-transform:lowercase}
+.modal-field{margin-bottom:10px}
+.modal-label{display:block;font-size:11px;font-weight:400;color:var(--cornflower);margin-bottom:4px;text-transform:uppercase}
+.modal-input{width:100%;padding:11px 13px;border:1px solid var(--mist);border-radius:14px;font-family:inherit;font-size:13px;background:var(--white);font-weight:300}
+.modal-input:focus{border-color:var(--cornflower);outline:none}
+.modal-actions{display:flex;gap:8px;margin-top:14px}
+.modal-actions .btn{max-width:none}
+.app-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--mist);gap:8px}
+.app-item-name{font-weight:400;font-size:12px;flex:1;text-transform:capitalize}
+.app-item-class{font-size:10px;color:#666;font-weight:300}
+.app-item-actions{display:flex;gap:4px}
+.class-checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.class-check{display:flex;align-items:center;gap:4px;padding:6px 10px;border:1px solid var(--mist);border-radius:12px;background:var(--white);font-size:11px;cursor:pointer;font-weight:400}
+.class-check input{accent-color:var(--cornflower);cursor:pointer}
+.class-check--all{background:linear-gradient(135deg, var(--cornflower), var(--lavender));color:var(--white);border-color:var(--cornflower)}
+
+.profile-panel-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:150;display:none;justify-content:flex-end}
+.profile-panel-overlay--active{display:flex}
+.profile-panel{width:30%;min-width:110px;max-width:140px;height:100%;background:linear-gradient(180deg,var(--white),#F5F0FF);display:flex;flex-direction:column;animation:sr .3s}
+@keyframes sr{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.profile-panel-header{padding:16px 10px;background:linear-gradient(135deg, var(--cornflower), var(--lavender));color:var(--white);display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.profile-panel-avatar{width:44px;height:44px;border-radius:50%;background:var(--white);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.profile-panel-name{font-size:12px;font-weight:400;text-align:center;text-transform:capitalize}
+.profile-panel-close{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.3);border:none;width:20px;height:20px;border-radius:50%;color:var(--white);font-size:11px;font-weight:400;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.profile-panel-body{flex:1}
+.profile-panel-footer{padding:12px 10px 20px}
+
+/* УВЕДОМЛЕНИЯ */
+.notif-list{display:flex;flex-direction:column;gap:10px}
+.notif-item{background:var(--white);border:1px solid var(--mist);border-radius:16px;padding:12px;box-shadow:2px 2px 0 rgba(0,0,0,.04)}
+.notif-item--unread{border-left:3px solid var(--cornflower)}
+.notif-item--accepted{border-left:3px solid var(--mint)}
+.notif-item--rejected{border-left:3px solid var(--peach)}
+.notif-item--completed{border-left:3px solid var(--lavender)}
+.notif-text{font-size:12px;font-weight:400;margin-bottom:4px}
+.notif-date{font-size:10px;color:#666;font-weight:300}
+.notif-empty{text-align:center;color:#666;margin-top:40px;font-size:12px;font-weight:300}
+
+@media(max-width:380px){.home-greeting{font-size:26px}.home-heading{font-size:28px}.hours-heading{font-size:28px}.chart{width:170px;height:170px}.chart-value{font-size:36px}.w-logo{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- ФОНОВЫЙ ДЕКОР -->
+<div class="bg-deco">
+  <div class="bg-circle" style="width:120px;height:120px;background:var(--pear);top:10%;left:-20px"></div>
+  <div class="bg-ring" style="width:80px;height:80px;top:30%;right:-10px"></div>
+  <div class="bg-circle" style="width:60px;height:60px;background:var(--peach);bottom:20%;left:10%"></div>
+  <div class="bg-ring" style="width:100px;height:100px;bottom:10%;right:20%"></div>
+  <div class="bg-circle" style="width:40px;height:40px;background:var(--lavender);top:60%;left:50%"></div>
+</div>
+
+<div class="phone-screen">
+
+<!-- ВХОД -->
+<section class="screen screen--active welcome-screen" id="screen-welcome">
+<div class="deco deco-star" style="top:30px;right:20px">✦</div>
+<div class="deco deco-star" style="bottom:80px;left:10px">✦</div>
+<div class="deco deco-dot" style="top:100px;left:15px"></div>
+<div class="deco deco-dot deco-dot--coral" style="top:200px;right:25px"></div>
+<div class="deco deco-dot deco-dot--rose" style="bottom:150px;right:40px"></div>
+<div class="w-logo">волонтёр<span>.</span></div>
+<p class="w-sub">место, где хочется помогать,<br>а после встреч — жить ярче ✦</p>
+<form class="auth-form" id="auth-form">
+<label class="auth-label" for="login">логин</label>
+<input class="auth-input" type="text" id="login" placeholder="логин" required autocomplete="off">
+<label class="auth-label" for="password">пароль</label>
+<input class="auth-input" type="password" id="password" placeholder="••••••••" required>
+<button class="btn btn-primary" type="submit">войти</button>
+<p class="auth-org"><a href="#" id="organizer-login-link">🔐 войти как организатор</a></p>
+</form>
+</section>
+
+<!-- ГЛАВНАЯ -->
+<section class="screen" id="screen-home">
+<div class="home-hero">
+<div class="top-bar">
+<button class="top-btn" id="open-profile-panel">👤</button>
+<button class="top-btn" id="open-notif-btn-home">🔔<span class="notif-badge" data-badge>0</span></button>
+</div>
+<div class="home-hero-content">
+<p class="home-greeting">привет, <span class="home-name" id="user-greeting-name">...</span>! <small>твои ближайшие события ✦</small></p>
+</div>
+</div>
+<div class="home-content">
+<div class="deco deco-dot" style="top:10px;right:10px"></div>
+<h2 class="home-heading">мероприятия<span>.</span></h2>
+<div class="filters">
+<div class="chip chip--active" data-tab="upcoming">ближайшие</div>
+<div class="chip" data-tab="available">доступные</div>
+</div>
+<div class="events-list" id="list-upcoming"></div>
+<div class="events-list" id="list-available" style="display:none"></div>
+</div>
+</section>
+
+<!-- ЧАСЫ -->
+<section class="screen" id="screen-hours">
+<div class="top-bar">
+<button class="top-btn" id="open-profile-panel-hours">👤</button>
+<button class="top-btn" id="open-notif-btn-hours">🔔<span class="notif-badge" data-badge>0</span></button>
+</div>
+<div class="deco deco-star" style="top:20px;right:20px">✦</div>
+<div class="deco deco-dot deco-dot--coral" style="top:60px;left:15px"></div>
+<h2 class="hours-heading">твои часы<span>.</span></h2>
+<div class="chart"><div class="chart-center"><span class="chart-value" id="chart-total">0</span><span class="chart-label">часа</span></div></div>
+<div class="hours-list">
+<div class="hours-item"><div class="hours-marker m-blue"></div><span class="hours-text">школьные мероприятия</span><span class="hours-val" id="hours-school">0 ч</span></div>
+<div class="hours-item"><div class="hours-marker m-pear"></div><span class="hours-text">городские акции</span><span class="hours-val" id="hours-city">0 ч</span></div>
+<div class="hours-item"><div class="hours-marker m-lav"></div><span class="hours-text">благотворительность</span><span class="hours-val" id="hours-charity">0 ч</span></div>
+</div>
+<div class="level-card">
+<div class="level-circle"><span class="level-lbl">LVL</span><span class="level-num" id="lvl-number">1</span><span class="level-sub">HM</span></div>
+<div class="level-info">
+<span class="level-stage">твой уровень волонтёра</span>
+<span class="level-title" id="level-title-text">новичок</span>
+<span class="level-desc" id="lvl-desc">0 достижений</span>
+</div>
+<div class="level-progress"><div class="level-bar" id="lvl-bar" style="width:0%"></div></div>
+<div class="level-stats">
+<span id="lvl-remaining">до уровня 2</span>
+<span class="level-stats-val" id="lvl-stats">0/5</span>
+</div>
+</div>
+<h3 class="ach-heading">достижения<span>.</span></h3>
+<p class="ach-desc">каждый бейдж — доказательство твоего вклада ✦</p>
+<div class="ach-group" style="margin-top:14px">
+<div class="ach-header"><h4 class="ach-title">🏫 школа</h4><span class="ach-count">0/4</span></div>
+<div class="ach-grid">
+<div class="ach-card"><div class="ach-icon">📚</div><span class="ach-name">первая помощь</span><span class="ach-level">core</span></div>
+<div class="ach-card"><div class="ach-icon">🎓</div><span class="ach-name">наставник</span><span class="ach-level">adv</span></div>
+<div class="ach-card"><div class="ach-icon">🏆</div><span class="ach-name">активист</span><span class="ach-level">adv</span></div>
+</div>
+</div>
+<div class="ach-group">
+<div class="ach-header"><h4 class="ach-title">🌆 город</h4><span class="ach-count">0/3</span></div>
+<div class="ach-grid">
+<div class="ach-card"><div class="ach-icon">🌳</div><span class="ach-name">эколог</span><span class="ach-level">core</span></div>
+<div class="ach-card"><div class="ach-icon">🏙️</div><span class="ach-name">горожанин</span><span class="ach-level">adv</span></div>
+</div>
+</div>
+<div class="ach-group">
+<div class="ach-header"><h4 class="ach-title">❤️ благотворительность</h4><span class="ach-count">0/2</span></div>
+<div class="ach-grid">
+<div class="ach-card"><div class="ach-icon">💝</div><span class="ach-name">доброе сердце</span><span class="ach-level">core</span></div>
+</div>
+</div>
+</section>
+
+<!-- ПРОФИЛЬ -->
+<section class="screen" id="screen-profile">
+<div class="top-bar">
+<button class="top-btn" id="open-profile-panel-profile">👤</button>
+<button class="top-btn" id="open-notif-btn-profile">🔔<span class="notif-badge" data-badge>0</span></button>
+</div>
+<div class="deco deco-star" style="top:20px;left:15px">✦</div>
+<div class="deco deco-dot deco-dot--rose" style="top:50px;right:20px"></div>
+<div class="profile-avatar">👤</div>
+<h2 class="profile-name" id="profile-name">...</h2>
+<p class="profile-class" id="profile-class">...</p>
+<div class="profile-status">
+<div class="status-icon">💎</div>
+<div class="status-info">
+<span class="status-lbl">ваш статус</span>
+<span class="status-name" id="profile-status-name">...</span>
+</div>
+</div>
+<div class="history">
+<div class="history-header" id="history-toggle">
+<span class="history-title">📜 история мероприятий</span>
+<span class="history-arrow" id="history-arrow">▼</span>
+</div>
+<div class="history-list" id="history-list">
+<div class="history-total">
+<span class="history-total-lbl">всего часов:</span>
+<span class="history-total-val" id="profile-total-hours">0 ч</span>
+</div>
+</div>
+</div>
+<div class="calendar">
+<h3 class="calendar-title">📅 <span>календарь</span></h3>
+<div class="calendar-months">
+<button class="calendar-month-btn" data-month="11">декабрь</button>
+<button class="calendar-month-btn" data-month="0">январь</button>
+<button class="calendar-month-btn" data-month="1">февраль</button>
+<button class="calendar-month-btn" data-month="2">март</button>
+<button class="calendar-month-btn" data-month="3">апрель</button>
+<button class="calendar-month-btn" data-month="4">май</button>
+</div>
+<div class="calendar-weekdays"><span>пн</span><span>вт</span><span>ср</span><span>чт</span><span>пт</span><span>сб</span><span>вс</span></div>
+<div class="calendar-days" id="calendar-days-profile"></div>
+<div class="calendar-events" id="calendar-events-profile"><p class="calendar-events-empty">выберите день</p></div>
+</div>
+</section>
+
+<!-- УВЕДОМЛЕНИЯ -->
+<section class="screen" id="screen-notifications">
+<div class="top-bar notif-top-bar">
+<button class="top-btn" id="notif-back-btn">←</button>
+<div style="display:flex;gap:10px">
+<button class="top-btn" id="open-profile-panel-notif">👤</button>
+<button class="top-btn" id="open-notif-btn-notif">🔔<span class="notif-badge" data-badge>0</span></button>
+</div>
+</div>
+<div class="deco deco-star" style="top:80px;right:20px">✦</div>
+<h2 class="hours-heading" style="padding-top:90px">уведомления<span>.</span></h2>
+<div class="notif-list" id="notif-list" style="padding:0 20px"></div>
+</section>
+
+<!-- ОРГ: МЕРОПРИЯТИЯ -->
+<section class="screen" id="screen-org-events">
+<div class="top-bar">
+<button class="top-btn" id="open-org-profile">👤</button>
+</div>
+<div class="org-header">
+<div class="org-title">мероприятия</div>
+<div class="org-subtitle">управление и модерация</div>
+</div>
+<div class="org-content org-content--active">
+<button class="btn btn-primary org-add-btn" id="org-add-event-btn">➕ добавить мероприятие</button>
+<div class="events-list" id="org-events-list"></div>
+</div>
+</section>
+
+<!-- ОРГ: ЧАСЫ -->
+<section class="screen" id="screen-org-hours">
+<div class="top-bar">
+<button class="top-btn" id="open-org-profile-2">👤</button>
+</div>
+<div class="org-header">
+<div class="org-title">часы учеников</div>
+<div class="org-subtitle">учёт волонтёрской деятельности</div>
+</div>
+<div class="org-content org-content--active">
+<select class="class-selector" id="class-selector">
+<option value="" disabled selected>👥 выберите класс</option>
+<option value="10А">10 «А»</option>
+<option value="11А">11 «А»</option>
+<option value="11Б">11 «Б»</option>
+</select>
+<div class="student-list" id="student-list">
+<p style="text-align:center;color:var(--black);opacity:.5;margin-top:40px;font-size:12px;font-weight:300">👆 выберите класс</p>
+</div>
+</div>
+</section>
+
+</div>
+
+<!-- НАВИГАЦИЯ -->
+<nav class="nav" id="nav-user">
+<a href="#" class="nav-item nav-item--active" data-page="home"><span class="nav-icon">🏠</span><span class="nav-label">главная</span></a>
+<a href="#" class="nav-item nav-item--inactive" data-page="hours"><span class="nav-icon">🏆</span><span class="nav-label">часы</span></a>
+<a href="#" class="nav-item nav-item--inactive" data-page="profile"><span class="nav-icon">👤</span><span class="nav-label">профиль</span></a>
+</nav>
+<nav class="nav" id="nav-org">
+<a href="#" class="nav-item nav-item--active" data-page="org-events"><span class="nav-icon">📋</span><span class="nav-label">мероприятия</span></a>
+<a href="#" class="nav-item nav-item--inactive" data-page="org-hours"><span class="nav-icon">⏱️</span><span class="nav-label">часы</span></a>
+</nav>
+
+<!-- ПАНЕЛИ И МОДАЛКИ -->
+<div class="profile-panel-overlay" id="profile-panel-overlay">
+<div class="profile-panel">
+<div class="profile-panel-header">
+<div class="profile-panel-avatar">👤</div>
+<div class="profile-panel-name" id="panel-user-name">...</div>
+<button class="profile-panel-close" id="close-profile-panel">✕</button>
+</div>
+<div class="profile-panel-body"></div>
+<div class="profile-panel-footer">
+<button class="btn btn-danger" id="panel-logout-btn" style="max-width:100%">выйти</button>
+</div>
+</div>
+</div>
+
+<div class="profile-panel-overlay" id="org-profile-overlay">
+<div class="profile-panel">
+<div class="profile-panel-header">
+<div class="profile-panel-avatar">👤</div>
+<div class="profile-panel-name">организатор</div>
+<button class="profile-panel-close" id="close-org-profile">✕</button>
+</div>
+<div class="profile-panel-body"></div>
+<div class="profile-panel-footer">
+<button class="btn btn-danger" id="org-panel-logout-btn" style="max-width:100%">выйти</button>
+</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="modal-event">
+<div class="modal">
+<h3 class="modal-title" id="modal-event-title">новое мероприятие</h3>
+<input type="hidden" id="edit-event-id">
+<div class="modal-field"><label class="modal-label">📌 название</label><input class="modal-input" type="text" id="edit-event-title"></div>
+<div class="modal-field"><label class="modal-label">📅 дата и время</label><input class="modal-input" type="text" id="edit-event-date"></div>
+<div class="modal-field"><label class="modal-label">📍 место</label><input class="modal-input" type="text" id="edit-event-location"></div>
+<div class="modal-field"><label class="modal-label">⏱️ часы</label><input class="modal-input" type="number" id="edit-event-hours"></div>
+<div class="modal-field"><label class="modal-label">👥 классы участников</label><div class="class-checks" id="class-checks"></div></div>
+<div class="modal-actions">
+<button class="btn btn-primary" id="save-event-btn">сохранить</button>
+<button class="btn btn-outline" onclick="closeModal('modal-event')">закрыть</button>
+</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="modal-apps">
+<div class="modal">
+<h3 class="modal-title" id="apps-modal-title">заявки</h3>
+<div id="apps-list"></div>
+<div class="modal-actions">
+<button class="btn btn-primary" onclick="closeModal('modal-apps')">закрыть</button>
+</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="modal-assign">
+<div class="modal">
+<h3 class="modal-title">записать ученика</h3>
+<p style="margin-bottom:10px;font-weight:400;font-size:12px" id="assign-student-name"></p>
+<input type="hidden" id="assign-student-id">
+<input type="hidden" id="assign-student-cls">
+<div class="events-list" id="assign-events-list" style="max-height:240px;overflow-y:auto"></div>
+<div class="modal-actions">
+<button class="btn btn-primary" onclick="closeModal('modal-assign')">закрыть</button>
+</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="modal-hours">
+<div class="modal">
+<h3 class="modal-title">начислить часы</h3>
+<p style="margin-bottom:10px;font-weight:400;font-size:12px" id="hours-student-name"></p>
+<input type="hidden" id="hours-student-id">
+<input type="hidden" id="hours-student-cls">
+<div class="events-list" id="hours-events-list" style="max-height:240px;overflow-y:auto"></div>
+<div class="modal-actions">
+<button class="btn btn-primary" onclick="closeModal('modal-hours')">закрыть</button>
+</div>
+</div>
+</div>
+
+</div>
+
+<script>
+// ===== ДАННЫЕ УЧЕНИКОВ ИЗ ФАЙЛА =====
+const STUDENTS_RAW=[
+['10А','Абдуллина Амина Рустамовна','abdullina_a17','ZbuAk2YjFbQHlS'],
+['10А','Агапова Таисия Львовна','agapova_t24','0sj6IlJ0pOtx0F'],
+['10А','Белов Александр Кириллович','belov_a31','U6IRS6zmAFaFlK'],
+['10А','Белова Анастасия Сергеевна','belova_a19','q79YYib9K1BD33'],
+['10А','Васильева Арина Романовна','vasilyeva_a30','D2JsyTgLGQF62n'],
+['10А','Волкова Полина Андреевна','volkova_p28','dL5WKwB1Qc7vQV'],
+['10А','Громов Никита Алексеевич','gromov_n42','Tsf769aeOWoA2J'],
+['10А','Гусев Илья Максимович','gusev_i15','RCQPAuDMBg6v6n'],
+['10А','Егоров Михаил Дмитриевич','egorov_m36','8XoWDf4tWn5aBH'],
+['10А','Жукова Валерия Андреевна','zhukova_v21','q3F9xIHYQ3qjk3'],
+['10А','Захаров Кирилл Романович','zakharov_k18','vqT9cvj6ceKwSo'],
+['10А','Комаров Роман Евгеньевич','komarov_r34','uWjf0pZYsCmBtO'],
+['10А','Крылов Матвей Денисович','krylov_m29','7btA3tH0xIHIHH'],
+['10А','Кузнецова Елизавета Игоревна','kuznetsova_e26','vPCri7Fnjyj0dj'],
+['10А','Лебедев Максим Артёмович','lebedev_m13','ha2hurHivZ1oF5'],
+['10А','Макарова Мария Ильинична','makarova_m37','FR5aGExyejrGb5'],
+['10А','Меликян Лиана Артуровна','melikyan_l22','XGDAv0eVn3jEvm'],
+['10А','Миронова Дарья Олеговна','mironova_d16','2NOsV4O67w4VQo'],
+['10А','Морозова Алиса Дмитриевна','morozova_a25','8S5m0Whkfsgmxj'],
+['10А','Орлова София Максимовна','orlova_s32','2rBcTyy7cZLRed'],
+['10А','Павлов Тимофей Андреевич','pavlov_t14','EDYGWxq5GyXFmP'],
+['10А','Романова Ксения Михайловна','romanova_k39','d8aTUsTykUu9jj'],
+['10А','Сафиуллин Тимур Ринатович','safiullin_t27','bTpXjVMj2JybIS'],
+['10А','Соколов Артём Ильич','sokolov_a33','DrOLccStfwI90c'],
+['10А','Тихонова Милана Денисовна','tikhonova_m12','OQLIav4PM2OrWM'],
+['10А','Фёдоров Егор Павлович','fedorov_e41','Igu7OR2fRW5MT0'],
+['10А','Фролова Екатерина Павловна','frolova_e23','nMgAuuk2YRRn4E'],
+['10А','Ханяфина Василя Надировна','khanyafina_v10','ls11ygdNV5tRxS'],
+['10А','Цой Милена Андреевна','tsoy_m35','RRo3l27S8CPG2I'],
+['10А','Чернов Святослав Игоревич','chernov_s20','c1IeNsQD3r5m77'],
+['11А','Алексеев Владислав Игоревич','alekseev_v18','6XMvDeKKxyR7Sn'],
+['11А','Баранова Дарья Сергеевна','baranova_d23','jYMeFAEos7Dx7D'],
+['11А','Беляева Ксения Андреевна','belyaeva_k31','SKQN5mVDLTIwsn'],
+['11А','Блинов Роман Павлович','blinov_r16','HKWzSepvBJjd7G'],
+['11А','Васильева Полина Олеговна','vasilyeva_p25','vt3JeysOYgZxHM'],
+['11А','Вишневская Агата Мироновна','vishnevskaya_a14','8JF73NsHRTsiKk'],
+['11А','Воробьёв Максим Сергеевич','vorobev_m39','f3ZS2lbdaw2K49'],
+['11А','Гаврилова Екатерина Денисовна','gavrilova_e22','JW6AXHhxvlIiEf'],
+['11А','Григорьев Тимур Алексеевич','grigoriev_t35','cv6OaBW40jHq8v'],
+['11А','Денисова Мария Максимовна','denisova_m17','gU9KYdhKlpUBH5'],
+['11А','Зайцев Михаил Романович','zaitsev_m28','YdFPgo8S9eSLsj'],
+['11А','Захарова Виктория Ильинична','zakharova_v19','19V3WCTqm56Inf'],
+['11А','Киселёв Матвей Ильич','kiselev_m32','CdoLiSm0mq8Icu'],
+['11А','Ковалёв Артём Сергеевич','kovalev_a26','jd7Uf54laUR1fb'],
+['11А','Котова Милана Олеговна','kotova_m13','jcA8g4AmMR0UOc'],
+['11А','Крылова Арина Павловна','krylova_a37','jWzF3X2bBL0DkD'],
+['11А','Ким Марк Денисович','kim_m38','R4eAYxz5ltIlrQ'],
+['11А','Левина Эстер Давидовна','levina_e21','Slp52PYwPbXKG4'],
+['11А','Мельников Егор Дмитриевич','melnikov_e30','S2m5VbmqAyDMH3'],
+['11А','Новиков Даниил Максимович','novikov_d15','SwGtEUu8mfNOZc'],
+['11А','Нуриева Диана Рамилевна','nurieva_d11','XDtiL8w59Bokf8'],
+['11А','Павлова Елизавета Дмитриевна','pavlova_e24','xAcFqPzAve5BrY'],
+['11А','Попова София Андреевна','popova_s33','NxskUZ9Dn8Qdm4'],
+['11А','Семёнов Илья Романович','semenov_i12','TY3Hl6YbNPADYa'],
+['11А','Смирнова Анастасия Игоревна','smirnova_a40','NuT8VowvZyUbe6'],
+['11А','Соловьёва Алиса Евгеньевна','solovieva_a29','3JAicszkorLTEi'],
+['11А','Тарасов Никита Павлович','tarasov_n16','RcAgcS1itTdlBo'],
+['11А','Фомин Кирилл Олегович','fomin_k27','h0H2apnb3BSM1V'],
+['11А','Хамидова Самира Ильдаровна','khamidova_s34','mvuePk8ZVrzFt3'],
+['11А','Чернышёв Мирон Алексеевич','chernyshev_m20','f00igZYYRvCiD7'],
+['11Б','Беляев Артём Павлович','belyaev_a18','bW0jfz5Uei4ewm'],
+['11Б','Бобров Никита Андреевич','bobrov_n25','2L1B7zvph11Nco'],
+['11Б','Бурова Милана Андреевна','burova_m31','salJmN17A2wLzj'],
+['11Б','Герасимова Арина Олеговна','gerasimova_a16','iTdb3QFKwYaZDH'],
+['11Б','Гончаров Тимофей Максимович','goncharov_t22','518ofULkZLH5vl'],
+['11Б','Гургенидзе Ника Георгиевич','gurgenidze_n35','eFp2cPx33AgVLq'],
+['11Б','Данилова Алиса Олеговна','danilova_a14','qN4irU6XY7L69I'],
+['11Б','Джафарова Малика Тимуровна','jafarova_m27','1PGyuyQrYff5PY'],
+['11Б','Ершов Кирилл Денисович','ershov_k19','tLDy9FFzGQieeT'],
+['11Б','Игнатов Владислав Сергеевич','ignatov_v33','Jy23LxrSDMLEhF'],
+['11Б','Исмаилов Рамиль Фаридович','ismailov_r21','56wEBn7hVDKPfB'],
+['11Б','Капустина Полина Максимовна','kapustina_p12','0Y6d3abgJnx7Ty'],
+['11Б','Кондратьев Михаил Евгеньевич','kondratyev_m39','Dmiw9TexIsSycQ'],
+['11Б','Королёва София Ильинична','koroleva_s29','Ia5VVlHc6KZdbx'],
+['11Б','Котова Анастасия Романовна','kotova_a17','rAYoq0n4LPxuel'],
+['11Б','Куликова Екатерина Павловна','kulikova_e26','pQphPgHVlBSuB5'],
+['11Б','Кузьмин Александр Сергеевич','kuzmin_a38','ydhdxspT3J3TLv'],
+['11Б','Лазарева Виктория Сергеевна','lazareva_v23','R3FuesXA1aMiQR'],
+['11Б','Максимов Егор Дмитриевич','maksimov_e15','TTTx4MQ2TnNsCf'],
+['11Б','Мартынова Ксения Игоревна','martynova_k34','UQs7zP0zsfN56n'],
+['11Б','Наумов Роман Дмитриевич','naumov_r20','uYf7tR5X1fVxZv'],
+['11Б','Осипов Даниил Ильич','osipov_d32','eDRIwF7Gkvws8J'],
+['11Б','Прохоров Илья Максимович','prokhorov_i13','Lqr08bm89s88xJ'],
+['11Б','Рябова Дарья Павловна','ryabova_d24','9hEGBLS3Gi73eF'],
+['11Б','Саакян Карен Артурович','saakyan_k36','Poo49d6Cf4HjUB'],
+['11Б','Сафонова Елизавета Романовна','safonova_e28','T5ClUyiiC1s8AD'],
+['11Б','Сидоров Матвей Олегович','sidorov_m11','iq3zeyAZnk5Hlx'],
+['11Б','Фадеев Максим Ильич','fadeev_m30','smfd6OrPpaO9Yp'],
+['11Б','Филиппова Мария Андреевна','filippova_m18','6jYZftqPRtmuI2'],
+['11Б','Эйдельман Яков Ильич','eidelman_y41','kaTU1CQ7BLGDKk']
+];
+
+const ALL_CLASSES=["10А","11А","11Б"];
+const ORG_LOGIN="org";
+const ORG_PASS="org2024";
+const ACCENT_COLORS = ['#6AA6DA', '#E1E5AC', '#A8D5BA', '#FFB6A3', '#B8A9D4', '#FFD166'];
+
+function generateStudents(){
+    const s={};
+    ALL_CLASSES.forEach(function(cls){s[cls]=[];});
+    
+    STUDENTS_RAW.forEach(function(row){
+        const cls=row[0], name=row[1], login=row[2], password=row[3];
+        const isV = (name === "Ханяфина Василя Надировна");
+        
+        // У 11-х классов часов больше, чем у 10-х
+        let baseHours = isV ? 42 : Math.floor(Math.random() * 25);
+        if (cls.startsWith("11")) {
+            baseHours += 15; 
+        }
+
+        let history = [];
+        let notifications = [];
+        
+        if (!isV) {
+            // Генерируем 1-2 прошлых события для активности
+            const count = 1 + Math.floor(Math.random() * 2);
+            for(let i=0; i<count; i++) {
+                history.push({title:'Субботник в парке', date:'15 октября', hours:2});
+                baseHours += 2;
+                notifications.push({text:'✅ мероприятие "Субботник в парке" завершено.', type:'completed', date:'15.10.2025', read:true});
+            }
+            if (Math.random() > 0.5) {
+                notifications.unshift({text:'📝 Вы записаны на "День студента".', type:'accepted', date:'20.01.2026', read:false});
+            }
+        } else {
+            // ИСТОРИЯ ВАСИЛИ (СУММА = 42 ЧАСА) - Отсортирована по дате
+            history = [
+                {title:'Сбор макулатуры', date:'10 сентября', hours:2},
+                {title:'Помощь приюту', date:'1 октября', hours:3},
+                {title:'Осенний бал', date:'15 октября', hours:4},
+                {title:'Подготовка к Новому году', date:'1 декабря', hours:4},
+                {title:'Новогодняя ёлка для малышей', date:'25 декабря', hours:4},
+                {title:'Помощь в библиотеке', date:'15 января', hours:3},
+                {title:'День студента', date:'25 января', hours:2},
+                {title:'Экологический десант', date:'20 февраля', hours:3},
+                {title:'Мастер-класс по оригами', date:'28 февраля', hours:2},
+                {title:'Весенний субботник', date:'15 марта', hours:5},
+                {title:'Концерт ко Дню Победы', date:'8 мая', hours:4},
+                {title:'Выпускной волонтёров', date:'25 мая', hours:4}
+            ];
+            
+            // Уведомления Васили - Отсортированы по дате
+            notifications = [
+                {text:'✅ Добро пожаловать!', type:'completed', date:'01.09.2025', read:true},
+                {text:'📝 Вы записаны на "Сбор макулатуры".', type:'accepted', date:'10.09.2025', read:true},
+                {text:'✅ "Сбор макулатуры" завершено.', type:'completed', date:'15.09.2025', read:true},
+                {text:'📝 Вы записаны на "Помощь приюту".', type:'accepted', date:'01.10.2025', read:true},
+                {text:'❌ заявка на "Осенний бал" отклонена.', type:'rejected', date:'10.10.2025', read:true},
+                {text:'✅ "Помощь приюту" завершено.', type:'completed', date:'20.10.2025', read:true},
+                {text:'📝 Вы записаны на "Подготовка к Новому году".', type:'accepted', date:'01.12.2025', read:false}
+            ];
+        }
+
+        s[cls].push({
+            id: cls + '_' + name.split(' ')[0],
+            name: name,
+            class: cls,
+            login: login,
+            password: password,
+            hours: baseHours,
+            history: history,
+            notifications: notifications
+        });
+    });
+    return s;
+}
+
+// Функция для преобразования даты вида "25 декабря, 12:00" в объект Date для сортировки
+function parseEventDate(dateStr) {
+    const months = {'января':0,'февраля':1,'марта':2,'апреля':3,'мая':4,'июня':5,'июля':6,'августа':7,'сентября':8,'октября':9,'ноября':10,'декабря':11};
+    const parts = dateStr.split(', ')[0].split(' ');
+    const day = parseInt(parts[0]);
+    const month = months[parts[1]];
+    // Используем текущий год или следующий, если месяц прошел
+    const currentYear = new Date().getFullYear();
+    const year = month < new Date().getMonth() ? currentYear + 1 : currentYear;
+    return new Date(year, month, day);
+}
+
+function loadData(){
+    const sv=localStorage.getItem('volApp_final_v11');
+    if(sv) return JSON.parse(sv);
+    
+    const fr={
+        currentUser:null,
+        events:[
+            {id:1, title:'Новогодняя ёлка для малышей', date:'25 декабря, 12:00', location:'Актовый зал', hours:4, applicants:[], past:false, allowedClasses:ALL_CLASSES.slice()},
+            {id:2, title:'Помощь в библиотеке', date:'15 января, 16:00', location:'Школьная библиотека', hours:3, applicants:[], past:false, allowedClasses:ALL_CLASSES.slice()},
+            {id:3, title:'День студента', date:'25 января, 18:00', location:'Школьный двор', hours:2, applicants:[], past:false, allowedClasses:ALL_CLASSES.slice()},
+            {id:4, title:'Уборка после каникул', date:'10 января, 10:00', location:'Парк Победы', hours:3, applicants:[], past:false, allowedClasses:ALL_CLASSES.slice()},
+            {id:5, title:'Спортивный марафон', date:'5 февраля, 09:00', location:'Стадион', hours:4, applicants:[], past:false, allowedClasses:ALL_CLASSES.slice()},
+            {id:6, title:'Выставка талантов', date:'14 февраля, 15:00', location:'Холл 1 этажа', hours:3, applicants:[], past:false, allowedClasses:ALL_CLASSES.slice()},
+            {id:7, title:'Экологический десант', date:'20 февраля, 13:00', location:'Городской парк', hours:3, applicants:[], past:false, allowedClasses:ALL_CLASSES.slice()},
+            {id:8, title:'Мастер-класс по оригами', date:'28 февраля, 16:00', location:'Кружок творчества', hours:2, applicants:[], past:false, allowedClasses:ALL_CLASSES.slice()}
+        ],
+        students: generateStudents()
+    };
+
+    // Добавляем тестовые заявки на каждое мероприятие (1-5 заявок)
+    fr.events.forEach(function(ev){
+        const classes = ['10А', '11А', '11Б'];
+        const numApps = 1 + Math.floor(Math.random() * 5); // От 1 до 5 заявок
+        
+        for(let i=0; i<numApps; i++){
+            const randomClass = classes[Math.floor(Math.random() * classes.length)];
+            const studentsInClass = fr.students[randomClass];
+            if(studentsInClass && studentsInClass.length > 0){
+                // Берем случайного ученика, чтобы не дублировать заявки одного и того же
+                const randomIndex = Math.floor(Math.random() * studentsInClass.length);
+                const st = studentsInClass[randomIndex];
+                
+                // Проверяем, нет ли уже такой заявки
+                const exists = ev.applicants.some(function(a){return a.studentId === st.id;});
+                if(!exists){
+                    ev.applicants.push({
+                        studentId: st.id,
+                        studentName: st.name,
+                        studentClass: st.class,
+                        status: 'pending'
+                    });
+                }
+            }
+        }
+    });
+
+    localStorage.setItem('volApp_final_v11', JSON.stringify(fr));
+    return fr;
+}
+
+let appData = loadData();
+function saveData(){ localStorage.setItem('volApp_final_v11', JSON.stringify(appData)); }
+
+// Улучшенная анимация клика (~1cm max)
+document.addEventListener('click', function(e){
+    const ripple=document.createElement('div');
+    ripple.className='ripple';
+    const size = 40; 
+    const color = ACCENT_COLORS[Math.floor(Math.random() * ACCENT_COLORS.length)];
+    
+    ripple.style.width=size+'px';
+    ripple.style.height=size+'px';
+    ripple.style.left=(e.clientX-size/2)+'px';
+    ripple.style.top=(e.clientY-size/2)+'px';
+    ripple.style.background=color;
+    
+    document.body.appendChild(ripple);
+    setTimeout(function(){ripple.remove();},600);
+});
+
+function addNotification(studentId, text, type){
+    for(const cls in appData.students){
+        const st = appData.students[cls].find(function(s){return s.id===studentId;});
+        if(st){
+            if(!st.notifications) st.notifications=[];
+            st.notifications.unshift({text:text, type:type, date:new Date().toLocaleDateString('ru-RU'), read:false});
+            break;
+        }
+    }
+    saveData();
+}
+
+function getUnreadCount(student){
+    if(!student || !student.notifications) return 0;
+    return student.notifications.filter(function(n){return !n.read;}).length;
+}
+
+function updateAllBadges(){
+    const st = getCurrentStudent();
+    const count = st ? getUnreadCount(st) : 0;
+    document.querySelectorAll('[data-badge]').forEach(function(b){
+        if(count > 0){
+            b.style.display='flex'; 
+            b.textContent=count>9?'9+':count; 
+            b.classList.add('notif-badge--show');
+        } else {
+            b.style.display='none'; 
+            b.classList.remove('notif-badge--show');
+        }
+    });
+}
+
+// Вход
+document.getElementById('auth-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    const login = document.getElementById('login').value.trim();
+    const pw = document.getElementById('password').value.trim();
+    
+    if(login === ORG_LOGIN && pw === ORG_PASS){
+        appData.currentUser = {role:'organizer'};
+        saveData();
+        showOrgScreen('org-events');
+        renderOrgEvents();
+        return;
+    }
+    
+    let st = null;
+    for(const c in appData.students){
+        const f = appData.students[c].find(function(s){return s.login===login && s.password===pw;});
+        if(f){ st=f; break; }
+    }
+    
+    if(st){
+        appData.currentUser = {role:'student', class:st.class, id:st.id};
+        saveData();
+        enterAsStudent(st);
+    } else {
+        alert('❌ неверный логин или пароль');
+    }
+});
+
+document.getElementById('organizer-login-link').addEventListener('click', function(e){
+    e.preventDefault();
+    document.getElementById('login').value = ORG_LOGIN;
+    document.getElementById('password').value = ORG_PASS;
+    document.getElementById('login').focus();
+});
+
+function showScreen(id){
+    document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('screen--active');});
+    document.getElementById(id).classList.add('screen--active');
+    document.querySelector('.phone-screen').scrollTop = 0;
+}
+
+function showUserScreen(page){
+    document.getElementById('nav-user').classList.add('nav--visible');
+    document.getElementById('nav-org').classList.remove('nav--visible');
+    showScreen('screen-'+page);
+    document.querySelectorAll('#nav-user .nav-item').forEach(function(i){
+        i.classList.toggle('nav-item--active', i.dataset.page===page);
+        i.classList.toggle('nav-item--inactive', i.dataset.page!==page);
+    });
+}
+
+function showOrgScreen(page){
+    document.getElementById('nav-user').classList.remove('nav--visible');
+    document.getElementById('nav-org').classList.add('nav--visible');
+    showScreen('screen-'+page);
+    document.querySelectorAll('#nav-org .nav-item').forEach(function(i){
+        i.classList.toggle('nav-item--active', i.dataset.page===page);
+        i.classList.toggle('nav-item--inactive', i.dataset.page!==page);
+    });
+}
+
+document.querySelectorAll('#nav-user .nav-item').forEach(function(it){
+    it.addEventListener('click', function(e){
+        e.preventDefault();
+        const p = it.dataset.page;
+        showUserScreen(p);
+        if(p==='profile'){ const s=getCurrentStudent(); if(s){renderUserProfile(s); updateAllBadges();} }
+        if(p==='hours'){ const s=getCurrentStudent(); if(s) renderUserHours(s); }
+        if(p==='notifications'){ renderNotifications(); updateAllBadges(); }
+    });
+});
+
+// Исправленная навигация организатора
+document.querySelectorAll('#nav-org .nav-item').forEach(function(it){
+    it.addEventListener('click', function(e){
+        e.preventDefault();
+        const p = it.dataset.page;
+        showOrgScreen(p);
+        if(p==='org-events') renderOrgEvents();
+    });
+});
+
+function getCurrentStudent(){
+    if(!appData.currentUser || appData.currentUser.role !== 'student') return null;
+    const cls = appData.currentUser.class;
+    if(!appData.students[cls]) return null;
+    return appData.students[cls].find(function(s){return s.id === appData.currentUser.id;});
+}
+
+function enterAsStudent(st){
+    document.getElementById('user-greeting-name').textContent = (st.name.split(' ')[1] || st.name.split(' ')[0]).toLowerCase();
+    document.getElementById('profile-name').textContent = st.name.toLowerCase();
+    document.getElementById('profile-class').textContent = st.class + ' класс';
+    
+    const lvl = Math.floor(st.hours/5)+1;
+    const titles = {1:'новичок', 2:'помощник', 3:'волонтёр', 4:'активист', 5:'лидер', 6:'мастер', 7:'эксперт', 8:'ветеран', 9:'надёжный человек', 10:'легенда'};
+    document.getElementById('profile-status-name').textContent = titles[lvl] || 'уровень '+lvl;
+    
+    showUserScreen('home');
+    renderUserEvents();
+    renderUserHours(st);
+    renderUserProfile(st);
+    updateAllBadges();
+}
+
+function logout(){
+    appData.currentUser = null;
+    saveData();
+    document.getElementById('nav-user').classList.remove('nav--visible');
+    document.getElementById('nav-org').classList.remove('nav--visible');
+    showScreen('screen-welcome');
+    document.getElementById('login').value = '';
+    document.getElementById('password').value = '';
+}
+
+function studentAllowedForEvent(st, ev){
+    if(!ev.allowedClasses || ev.allowedClasses.length===0) return true;
+    return ev.allowedClasses.indexOf(st.class) !== -1;
+}
+
+function renderUserEvents(){
+    const st = getCurrentStudent();
+    if(!st) return;
+    
+    // Фильтруем и сортируем по дате
+    const available = appData.events.filter(function(e){return !e.past && studentAllowedForEvent(st,e);})
+        .sort(function(a,b){ return parseEventDate(a.date) - parseEventDate(b.date); });
+        
+    const upcoming = available.slice(0,3);
+    
+    document.getElementById('list-upcoming').innerHTML = upcoming.map(function(ev){return renderEventCard(ev,st);}).join('');
+    document.getElementById('list-available').innerHTML = available.map(function(ev){return renderEventCard(ev,st);}).join('');
+}
+
+function renderEventCard(ev, st){
+    const pending = ev.applicants.find(function(a){return a.studentId === st.id;});
+    // Проверяем историю, а не просто наличие в массиве событий
+    const inHistory = st.history.some(function(h){return h.title === ev.title;});
+    
+    let btnHtml;
+    if(inHistory){
+        btnHtml = '<span class="btn btn-registered">✓ вы записаны</span>';
+    } else if(pending){
+        btnHtml = '<span class="btn btn-pending">⏳ ждёт одобрения</span>';
+    } else {
+        btnHtml = '<button class="btn btn-success" onclick="applyToEvent('+ev.id+')">записаться</button>';
+    }
+    
+    return '<div class="event-card"><h3 class="event-title">'+ev.title+'</h3><div class="event-meta"><span>📅 '+ev.date+'</span><span>📍 '+ev.location+'</span></div><div class="event-footer"><span class="event-hours">+'+ev.hours+' ч</span>'+btnHtml+'</div></div>';
+}
+
+window.applyToEvent = function(id){
+    const st = getCurrentStudent();
+    const ev = appData.events.find(function(e){return e.id===id;});
+    if(!ev || !st) return;
+    
+    if(ev.applicants.some(function(a){return a.studentId===st.id;})){
+        alert('вы уже подали заявку!'); return;
+    }
+    if(st.history.some(function(h){return h.title===ev.title;})){
+        alert('вы уже записаны!'); return;
+    }
+    
+    ev.applicants.push({studentId:st.id, studentName:st.name, studentClass:st.class, status:'pending'});
+    saveData();
+    renderUserEvents();
+    alert('✅ заявка отправлена организатору!');
+};
+
+function renderUserHours(st){
+    document.getElementById('chart-total').textContent = st.hours;
+    document.getElementById('profile-total-hours').textContent = st.hours + ' ч';
+    
+    const sc = Math.round(st.hours*0.43);
+    const ct = Math.round(st.hours*0.29);
+    const ch = st.hours - sc - ct;
+    
+    document.getElementById('hours-school').textContent = sc + ' ч';
+    document.getElementById('hours-city').textContent = ct + ' ч';
+    document.getElementById('hours-charity').textContent = ch + ' ч';
+    
+    const lv = Math.floor(st.hours/5)+1;
+    const nx = lv*5;
+    const rm = Math.max(0, nx-st.hours);
+    const pc = Math.min(100, (st.hours/nx)*100);
+    
+    document.getElementById('lvl-number').textContent = lv;
+    document.getElementById('lvl-desc').textContent = st.hours + ' достижений в 3 категориях';
+    document.getElementById('lvl-remaining').textContent = rm + ' часов до уровня ' + (lv+1);
+    document.getElementById('lvl-stats').textContent = st.hours + '/' + nx;
+    document.getElementById('lvl-bar').style.width = pc + '%';
+    
+    const titles = {1:'новичок', 2:'помощник', 3:'волонтёр', 4:'активист', 5:'лидер', 6:'мастер', 7:'эксперт', 8:'ветеран', 9:'надёжный человек', 10:'легенда'};
+    document.getElementById('level-title-text').textContent = 'LVL '+lv+' — '+(titles[lv]||'уровень '+lv);
+}
+
+function renderUserProfile(st){
+    renderUserHours(st);
+    const list = document.getElementById('history-list');
+    const tot = list.querySelector('.history-total');
+    list.innerHTML = '';
+    
+    if(st.history.length===0){
+        list.innerHTML = '<p style="padding:12px;color:var(--black);opacity:.5;font-size:11px;font-weight:300">пока нет записей</p>';
+    } else {
+        st.history.forEach(function(h){
+            list.innerHTML += '<div class="history-item"><div class="history-item-info"><span class="history-item-title">'+h.title+'</span><span class="history-item-date">'+h.date+'</span></div><span class="history-item-hours">+'+h.hours+' ч</span></div>';
+        });
+    }
+    list.appendChild(tot);
+    renderCalendar();
+}
+
+document.getElementById('history-toggle').addEventListener('click', function(){
+    document.getElementById('history-list').classList.toggle('history-list--open');
+    document.getElementById('history-arrow').classList.toggle('history-arrow--rotated');
+});
+
+document.querySelectorAll('.chip[data-tab]').forEach(function(c){
+    c.addEventListener('click', function(){
+        document.querySelectorAll('.chip[data-tab]').forEach(function(x){x.classList.remove('chip--active');});
+        c.classList.add('chip--active');
+        const t = c.dataset.tab;
+        document.getElementById('list-upcoming').style.display = t==='upcoming' ? 'flex' : 'none';
+        document.getElementById('list-available').style.display = t==='available' ? 'flex' : 'none';
+    });
+});
+
+function renderCalendar(){
+    const st = getCurrentStudent();
+    const mc = {cur:11}; // Декабрь по умолчанию
+    const dc = document.getElementById('calendar-days-profile');
+    const byD = {};
+    
+    if(st){
+        const ms = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+        
+        // Добавляем только историю (прошедшие/завершенные)
+        st.history.forEach(function(h){
+            const p = h.date.split(' ');
+            const d = parseInt(p[0]);
+            const mi = ms.indexOf(p[1]);
+            if(d && mi>=0){
+                const k = mi+'-'+d;
+                if(!byD[k]) byD[k]=[];
+                byD[k].push({title:h.title, hours:h.hours, isEvent:true, inHistory:true, eventId:null});
+            }
+        });
+        
+        // Добавляем будущие мероприятия из общего списка (без дублей)
+        appData.events.forEach(function(ev){
+            if(!studentAllowedForEvent(st,ev)) return;
+            const parts = ev.date.split(', ')[0].split(' ');
+            const d = parseInt(parts[0]);
+            const mi = ms.indexOf(parts[1]);
+            if(d && mi>=0){
+                const k = mi+'-'+d;
+                if(!byD[k]) byD[k]=[];
+                
+                // Проверка на дубликаты по названию
+                const exists = byD[k].some(function(item){ return item.title === ev.title; });
+                if(!exists){
+                    const pending = ev.applicants.find(function(a){return a.studentId===st.id;});
+                    const inHist = st.history.some(function(h){return h.title===ev.title;});
+                    byD[k].push({title:ev.title, hours:ev.hours, isEvent:true, eventId:ev.id, pending:!!pending, inHistory:!!inHist, past:ev.past});
+                }
+            }
+        });
+    }
+    
+    const draw = function(m){
+        dc.innerHTML = '';
+        const fd = new Date(2026,m,1).getDay();
+        const dm = new Date(2026,m+1,0).getDate();
+        const sd = fd===0 ? 6 : fd-1;
+        
+        for(let i=0; i<sd; i++){
+            const e = document.createElement('div');
+            e.className = 'calendar-day calendar-day--empty';
+            dc.appendChild(e);
+        }
+        
+        for(let d=1; d<=dm; d++){
+            const c = document.createElement('div');
+            c.className = 'calendar-day';
+            c.textContent = d;
+            const k = m+'-'+d;
+            if(byD[k] && byD[k].some(function(x){return x.isEvent;})) c.classList.add('calendar-day--event');
+            
+            c.addEventListener('click', function(){
+                dc.querySelectorAll('.calendar-day').forEach(function(x){x.classList.remove('calendar-day--selected');});
+                c.classList.add('calendar-day--selected');
+                showEv(m,d);
+            });
+            dc.appendChild(c);
+        }
+    };
+    
+    const showEv = function(m,d){
+        const cn = document.getElementById('calendar-events-profile');
+        const k = m+'-'+d;
+        const de = byD[k];
+        const ms = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+        
+        if(de && de.length){
+            let html = '<h4 class="calendar-events-title">'+d+' '+ms[m]+'</h4>';
+            de.forEach(function(e){
+                if(e.isEvent){
+                    let btn = '';
+                    if(e.inHistory) btn = '<span class="btn btn-registered btn-sm" style="margin-top:4px">✓ записаны</span>';
+                    else if(e.pending) btn = '<span class="btn btn-pending btn-sm" style="margin-top:4px">⏳ ждёт</span>';
+                    else if(!e.past) btn = '<button class="btn btn-success btn-sm" style="margin-top:4px" onclick="applyToEvent('+e.eventId+')">записаться</button>';
+                    else btn = '<span class="btn btn-registered btn-sm" style="margin-top:4px;opacity:.6">прошло</span>';
+                    
+                    html += '<div class="calendar-event-item"><div class="calendar-event-info"><span class="calendar-event-title">'+e.title+'</span><span class="calendar-event-meta">+'+e.hours+' ч</span>'+btn+'</div></div>';
+                }
+            });
+            cn.innerHTML = html;
+        } else {
+            cn.innerHTML = '<p class="calendar-events-empty">на этот день мероприятий нет</p>';
+        }
+    };
+    
+    draw(mc.cur);
+    
+    document.querySelectorAll('#screen-profile .calendar-month-btn').forEach(function(b){
+        b.onclick = function(){
+            document.querySelectorAll('#screen-profile .calendar-month-btn').forEach(function(x){x.classList.remove('calendar-month-btn--active');});
+            b.classList.add('calendar-month-btn--active');
+            mc.cur = parseInt(b.dataset.month);
+            draw(mc.cur);
+            document.getElementById('calendar-events-profile').innerHTML = '<p class="calendar-events-empty">выберите день</p>';
+        };
+    });
+    
+    const decBtn = document.querySelector('#screen-profile .calendar-month-btn[data-month="11"]');
+    if(decBtn) decBtn.classList.add('calendar-month-btn--active');
+}
+
+function renderOrgEvents(){
+    // Сортируем мероприятия организатора по дате
+    const sortedEvents = appData.events.slice().sort(function(a,b){
+        return parseEventDate(a.date) - parseEventDate(b.date);
+    });
+
+    document.getElementById('org-events-list').innerHTML = sortedEvents.map(function(ev){
+        // Убрали проверку на past, так как теперь все мероприятия активны
+        return '<div class="event-card"><h3 class="event-title">'+ev.title+'</h3><div class="event-meta"><span>📅 '+ev.date+'</span><span>📍 '+ev.location+'</span><span>⏱️ '+ev.hours+' ч</span></div><div class="org-event-actions"><button class="btn btn-outline btn-sm" onclick="openEditModal('+ev.id+')">✏️ редактировать</button><button class="btn btn-success btn-sm" onclick="openAppsModal('+ev.id+')">📩 заявки ('+ev.applicants.length+')</button></div></div>';
+    }).join('');
+}
+
+function buildClassChecks(selected){
+    const container = document.getElementById('class-checks');
+    if(!container) return;
+    container.innerHTML = '';
+    
+    const allChecked = selected && selected.length === ALL_CLASSES.length;
+    const allDiv = document.createElement('label');
+    allDiv.className = 'class-check' + (allChecked ? ' class-check--all' : '');
+    allDiv.innerHTML = '<input type="checkbox" id="class-all"' + (allChecked ? ' checked' : '') + '> все классы';
+    container.appendChild(allDiv);
+    
+    ALL_CLASSES.forEach(function(cls){
+        const lbl = document.createElement('label');
+        lbl.className = 'class-check';
+        const checked = selected && selected.indexOf(cls) !== -1;
+        lbl.innerHTML = '<input type="checkbox" value="'+cls+'"'+(checked?' checked':'')+' class="class-individual"> '+cls;
+        container.appendChild(lbl);
+    });
+    
+    document.getElementById('class-all').addEventListener('change', function(e){
+        container.querySelectorAll('.class-individual').forEach(function(cb){cb.checked=e.target.checked;});
+    });
+    
+    container.querySelectorAll('.class-individual').forEach(function(cb){
+        cb.addEventListener('change', function(){
+            const all = container.querySelectorAll('.class-individual');
+            const checkedCount = Array.from(all).filter(function(c){return c.checked;}).length;
+            document.getElementById('class-all').checked = checkedCount === all.length;
+        });
+    });
+}
+
+function getSelectedClasses(){
+    const container = document.getElementById('class-checks');
+    if(!container) return ALL_CLASSES.slice();
+    const allCb = document.getElementById('class-all');
+    if(allCb && allCb.checked) return ALL_CLASSES.slice();
+    const selected = [];
+    container.querySelectorAll('.class-individual:checked').forEach(function(cb){selected.push(cb.value);});
+    return selected.length > 0 ? selected : ALL_CLASSES.slice();
+}
+
+document.getElementById('org-add-event-btn').addEventListener('click', function(){
+    document.getElementById('modal-event-title').textContent = '➕ новое мероприятие';
+    ['edit-event-id','edit-event-title','edit-event-date','edit-event-location','edit-event-hours'].forEach(function(id){document.getElementById(id).value='';});
+    buildClassChecks(ALL_CLASSES);
+    document.getElementById('modal-event').classList.add('modal-overlay--active');
+});
+
+window.openEditModal = function(id){
+    const ev = appData.events.find(function(e){return e.id===id;});
+    document.getElementById('modal-event-title').textContent = '✏️ редактировать мероприятие';
+    document.getElementById('edit-event-id').value = id;
+    document.getElementById('edit-event-title').value = ev.title;
+    document.getElementById('edit-event-date').value = ev.date;
+    document.getElementById('edit-event-location').value = ev.location;
+    document.getElementById('edit-event-hours').value = ev.hours;
+    buildClassChecks(ev.allowedClasses || ALL_CLASSES);
+    document.getElementById('modal-event').classList.add('modal-overlay--active');
+};
+
+document.getElementById('save-event-btn').addEventListener('click', function(){
+    const id = document.getElementById('edit-event-id').value;
+    const t = document.getElementById('edit-event-title').value.trim();
+    const d = document.getElementById('edit-event-date').value.trim();
+    const l = document.getElementById('edit-event-location').value.trim();
+    const h = parseInt(document.getElementById('edit-event-hours').value);
+    const classes = getSelectedClasses();
+    
+    if(!t || !d || !l || !h){ alert('заполните все поля!'); return; }
+    
+    if(id){
+        const ev = appData.events.find(function(e){return e.id===parseInt(id);});
+        ev.title=t; ev.date=d; ev.location=l; ev.hours=h; ev.allowedClasses=classes;
+    } else {
+        const nid = Math.max.apply(null, appData.events.map(function(e){return e.id;})) + 1;
+        appData.events.push({id:nid, title:t, date:d, location:l, hours:h, applicants:[], past:false, allowedClasses:classes});
+    }
+    
+    saveData();
+    closeModal('modal-event');
+    renderOrgEvents();
+});
+
+window.openAppsModal = function(id){
+    const ev = appData.events.find(function(e){return e.id===id;});
+    document.getElementById('apps-modal-title').textContent = '📩 заявки: ' + ev.title;
+    const ls = document.getElementById('apps-list');
+    
+    if(ev.applicants.length===0){
+        ls.innerHTML = '<p style="color:var(--black);opacity:.5;text-align:center;padding:20px;font-size:12px;font-weight:300">пока нет заявок</p>';
+    } else {
+        let html = '';
+        ev.applicants.forEach(function(a,i){
+            html += '<div class="app-item"><div><div class="app-item-name">'+a.studentName+'</div><div class="app-item-class">'+a.studentClass+' класс</div></div><div class="app-item-actions"><button class="btn btn-success btn-sm" onclick="processApp('+id+','+i+',\'accept\')">принять</button><button class="btn btn-danger btn-sm" onclick="processApp('+id+','+i+',\'reject\')">отклонить</button></div></div>';
+        });
+        ls.innerHTML = html;
+    }
+    document.getElementById('modal-apps').classList.add('modal-overlay--active');
+};
+
+window.processApp = function(eid, ai, act){
+    const ev = appData.events.find(function(e){return e.id===eid;});
+    const ap = ev.applicants[ai];
+    
+    if(act === 'accept'){
+        const st = appData.students[ap.studentClass] ? appData.students[ap.studentClass].find(function(s){return s.id===ap.studentId;}) : null;
+        if(st){
+            st.hours += ev.hours;
+            st.history.push({title:ev.title, date:ev.date.split(',')[0], hours:ev.hours});
+            addNotification(st.id, '✅ заявка на "'+ev.title+'" одобрена! начислено '+ev.hours+' ч.', 'accepted');
+        }
+    } else {
+        addNotification(ap.studentId, '❌ заявка на "'+ev.title+'" отклонена.', 'rejected');
+    }
+    
+    ev.applicants.splice(ai, 1);
+    saveData();
+    openAppsModal(eid);
+    renderOrgEvents();
+};
+
+// Списки классов у организатора
+document.getElementById('class-selector').addEventListener('change', function(e){
+    const cls = e.target.value;
+    const cn = document.getElementById('student-list');
+    const sts = appData.students[cls] || [];
+    
+    if(sts.length===0){
+        cn.innerHTML = '<p style="text-align:center;color:var(--black);opacity:.5;margin-top:40px;font-size:12px;font-weight:300">нет учеников</p>';
+        return;
+    }
+    
+    let html = '';
+    sts.forEach(function(s){
+        html += '<div class="student-card" onclick="toggleStudentActions(\''+s.id+'\')"><div class="student-name">'+s.name+'</div><div class="student-hours">⏱️ '+s.hours+' часов</div><div class="student-actions" id="actions-'+s.id+'"><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openAssignModal(\''+s.id+'\',\''+cls+'\')">запись</button><button class="btn btn-success btn-sm" onclick="event.stopPropagation();openHoursModal(\''+s.id+'\',\''+cls+'\')">часы</button></div></div>';
+    });
+    cn.innerHTML = html;
+});
+
+window.toggleStudentActions = function(id){
+    document.querySelectorAll('.student-actions').forEach(function(e){e.classList.remove('student-actions--open');});
+    const el = document.getElementById('actions-'+id);
+    if(el) el.classList.add('student-actions--open');
+};
+
+window.openAssignModal = function(sid, cls){
+    const st = appData.students[cls].find(function(s){return s.id===sid;});
+    document.getElementById('assign-student-name').textContent = '👤 '+st.name;
+    document.getElementById('assign-student-id').value = sid;
+    document.getElementById('assign-student-cls').value = cls;
+    
+    const available = appData.events.filter(function(e){return !e.past && (!e.allowedClasses || e.allowedClasses.indexOf(cls)!==-1);});
+    let html = '';
+    
+    if(available.length===0){
+        html = '<p style="color:var(--black);opacity:.5;text-align:center;padding:20px;font-size:12px">нет доступных мероприятий</p>';
+    } else {
+        available.forEach(function(ev){
+            html += '<div class="event-card" style="padding:10px"><div style="font-weight:400;font-size:13px">'+ev.title+'</div><div style="font-size:11px;color:var(--black);opacity:.6;margin-top:3px;font-weight:300">📅 '+ev.date+' · 📍 '+ev.location+'</div><div style="font-size:11px;color:var(--cornflower);font-weight:400;margin-top:3px">+'+ev.hours+' ч</div><button class="btn btn-success btn-sm" style="margin-top:6px;width:100%;max-width:100%" onclick="assignEventToStudent(\''+sid+'\',\''+cls+'\','+ev.id+')">✓ записать</button></div>';
+        });
+    }
+    document.getElementById('assign-events-list').innerHTML = html;
+    document.getElementById('modal-assign').classList.add('modal-overlay--active');
+};
+
+window.openHoursModal = function(sid, cls){
+    const st = appData.students[cls].find(function(s){return s.id===sid;});
+    document.getElementById('hours-student-name').textContent = '👤 '+st.name;
+    document.getElementById('hours-student-id').value = sid;
+    document.getElementById('hours-student-cls').value = cls;
+    
+    const past = appData.events.filter(function(e){return e.past;});
+    let html = '';
+    
+    if(past.length===0){
+        html = '<p style="color:var(--black);opacity:.5;text-align:center;padding:20px;font-size:12px">нет прошедших мероприятий</p>';
+    } else {
+        past.forEach(function(ev){
+            const alreadyInHistory = st.history.some(function(h){return h.title===ev.title;});
+            if(alreadyInHistory){
+                html += '<div class="event-card" style="padding:10px;opacity:.6"><div style="font-weight:400;font-size:13px">'+ev.title+'</div><div style="font-size:11px;color:var(--black);opacity:.6;margin-top:3px">📅 '+ev.date+'</div><div style="font-size:11px;color:var(--cornflower);margin-top:3px">+ '+ev.hours+' ч ✓ уже начислено</div></div>';
+            } else {
+                html += '<div class="event-card" style="padding:10px"><div style="font-weight:400;font-size:13px">'+ev.title+'</div><div style="font-size:11px;color:var(--black);opacity:.6;margin-top:3px">📅 '+ev.date+'</div><div style="font-size:11px;color:var(--cornflower);margin-top:3px">+'+ev.hours+' ч</div><button class="btn btn-success btn-sm" style="margin-top:6px;width:100%;max-width:100%" onclick="awardHours(\''+sid+'\',\''+cls+'\','+ev.id+')">✓ начислить часы</button></div>';
+            }
+        });
+    }
+    document.getElementById('hours-events-list').innerHTML = html;
+    document.getElementById('modal-hours').classList.add('modal-overlay--active');
+};
+
+window.assignEventToStudent = function(sid, cls, eid){
+    const ev = appData.events.find(function(e){return e.id===eid;});
+    const st = appData.students[cls].find(function(s){return s.id===sid;});
+    st.hours += ev.hours;
+    st.history.push({title:ev.title, date:ev.date.split(',')[0], hours:ev.hours});
+    addNotification(st.id, '📝 организатор записал вас на "'+ev.title+'". начислено '+ev.hours+' ч.', 'accepted');
+    saveData();
+    closeModal('modal-assign');
+    document.getElementById('class-selector').dispatchEvent(new Event('change'));
+    alert('✅ '+st.name+' записан на "'+ev.title+'"');
+};
+
+window.awardHours = function(sid, cls, eid){
+    const ev = appData.events.find(function(e){return e.id===eid;});
+    const st = appData.students[cls].find(function(s){return s.id===sid;});
+    st.hours += ev.hours;
+    st.history.push({title:ev.title, date:ev.date.split(',')[0], hours:ev.hours});
+    addNotification(st.id, '⏱ начислено '+ev.hours+' ч за "'+ev.title+'".', 'accepted');
+    saveData();
+    closeModal('modal-hours');
+    document.getElementById('class-selector').dispatchEvent(new Event('change'));
+    alert('✅ '+st.name+' начислено '+ev.hours+' ч за "'+ev.title+'"');
+};
+
+window.closeModal = function(id){ document.getElementById(id).classList.remove('modal-overlay--active'); };
+document.querySelectorAll('.modal-overlay').forEach(function(ov){
+    ov.addEventListener('click', function(e){ if(e.target===ov) ov.classList.remove('modal-overlay--active'); });
+});
+
+function generatePastEventNotifications(st){
+    if(!st) return;
+    if(!st.notifications) st.notifications=[];
+    const pastEvents = appData.events.filter(function(e){return e.past;});
+    
+    pastEvents.forEach(function(ev){
+        const inHistory = st.history.some(function(h){return h.title===ev.title;});
+        if(inHistory){
+            const alreadyNotified = st.notifications.some(function(n){return n.text.indexOf(ev.title)!==-1 && n.type==='completed';});
+            if(!alreadyNotified){
+                st.notifications.unshift({text:'✅ мероприятие "'+ev.title+'" завершено. начислено '+ev.hours+' ч.', type:'completed', date:new Date().toLocaleDateString('ru-RU'), read:false});
+            }
+        }
+    });
+    saveData();
+}
+
+function renderNotifications(){
+    const st = getCurrentStudent();
+    const list = document.getElementById('notif-list');
+    if(!st){ list.innerHTML='<p class="notif-empty">нет уведомлений</p>'; return; }
+    
+    generatePastEventNotifications(st);
+    
+    if(!st.notifications || st.notifications.length===0){ list.innerHTML='<p class="notif-empty">нет уведомлений</p>'; return; }
+    
+    // Сортируем уведомления по дате (парсим формат DD.MM.YYYY)
+    st.notifications.sort(function(a, b){
+        const da = a.date.split('.').reverse().join('-');
+        const db = b.date.split('.').reverse().join('-');
+        return new Date(da) - new Date(db);
+    });
+
+    let html = '';
+    st.notifications.forEach(function(n){
+        let cls = '';
+        if(n.type==='accepted') cls='notif-item--accepted';
+        else if(n.type==='rejected') cls='notif-item--rejected';
+        else if(n.type==='completed') cls='notif-item--completed';
+        else if(!n.read) cls='notif-item--unread';
+        html += '<div class="notif-item '+cls+'"><div class="notif-text">'+n.text+'</div><div class="notif-date">'+n.date+'</div></div>';
+    });
+    list.innerHTML = html;
+    st.notifications.forEach(function(n){ n.read=true; });
+    saveData();
+    updateAllBadges();
+}
+
+document.getElementById('open-notif-btn-home').addEventListener('click', function(){showUserScreen('notifications');renderNotifications();});
+document.getElementById('open-notif-btn-hours').addEventListener('click', function(){showUserScreen('notifications');renderNotifications();});
+document.getElementById('open-notif-btn-profile').addEventListener('click', function(){showUserScreen('notifications');renderNotifications();});
+document.getElementById('open-notif-btn-notif').addEventListener('click', function(){showUserScreen('notifications');renderNotifications();});
+document.getElementById('notif-back-btn').addEventListener('click', function(){showUserScreen('profile');});
+
+const ppOv = document.getElementById('profile-panel-overlay');
+const orgOv = document.getElementById('org-profile-overlay');
+
+document.getElementById('open-profile-panel').addEventListener('click', openUserPanel);
+document.getElementById('open-profile-panel-hours').addEventListener('click', openUserPanel);
+document.getElementById('open-profile-panel-profile').addEventListener('click', openUserPanel);
+document.getElementById('open-profile-panel-notif').addEventListener('click', openUserPanel);
+
+function openUserPanel(){
+    const st = getCurrentStudent();
+    if(st){
+        const p = st.name.split(' ');
+        document.getElementById('panel-user-name').textContent = p[0]+' '+p[1][0]+'.'+(p[2]?p[2][0]+'.':'');
+    }
+    ppOv.classList.add('profile-panel-overlay--active');
+}
+
+document.getElementById('open-org-profile').addEventListener('click', openOrgPanel);
+document.getElementById('open-org-profile-2').addEventListener('click', openOrgPanel);
+function openOrgPanel(){ orgOv.classList.add('profile-panel-overlay--active'); }
+
+document.getElementById('close-profile-panel').addEventListener('click', function(){ppOv.classList.remove('profile-panel-overlay--active');});
+document.getElementById('close-org-profile').addEventListener('click', function(){orgOv.classList.remove('profile-panel-overlay--active');});
+ppOv.addEventListener('click', function(e){if(e.target===ppOv) ppOv.classList.remove('profile-panel-overlay--active');});
+orgOv.addEventListener('click', function(e){if(e.target===orgOv) orgOv.classList.remove('profile-panel-overlay--active');});
+
+document.getElementById('panel-logout-btn').addEventListener('click', function(){ppOv.classList.remove('profile-panel-overlay--active'); logout();});
+document.getElementById('org-panel-logout-btn').addEventListener('click', function(){orgOv.classList.remove('profile-panel-overlay--active'); logout();});
+
+if(appData.currentUser){
+    if(appData.currentUser.role==='organizer'){ showOrgScreen('org-events'); renderOrgEvents(); }
+    else if(appData.currentUser.role==='student'){ const s=getCurrentStudent(); if(s) enterAsStudent(s); }
+}
+</script>
+</body>
+</html>
